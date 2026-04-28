@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL | ConectaTE Atlántico & Nacional</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --accent: #f43f5e;
+            --atlantico: #ef4444;
+            --dark: #0f172a;
+            --bg: #0b0f1a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { 
+            background: var(--bg); 
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(244, 63, 94, 0.1) 0px, transparent 50%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* TERMINAL INTERFACE */
+        .terminal-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        /* HEADER */
+        .t-header {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .t-logo { font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: -1px; }
+        .t-logo span { color: var(--atlantico); }
+
+        .status-dot { display: inline-block; width: 10px; height: 10px; background: #10b981; border-radius: 50%; margin-right: 8px; box-shadow: 0 0 10px #10b981; }
+
+        /* FILTERS */
+        .filter-bar {
+            padding: 1.5rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            background: rgba(0,0,0,0.2);
+        }
+
+        select, input {
+            background: #1e293b;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 12px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        select:focus, input:focus { border-color: var(--primary); background: #2d3a4f; }
+
+        /* GRID */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        /* SCROLLBAR */
+        .content-grid::-webkit-scrollbar { width: 8px; }
+        .content-grid::-webkit-scrollbar-track { background: transparent; }
+        .content-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+        /* CARD VIBE */
+        .op-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .op-card:hover {
+            transform: translateY(-5px);
+            background: rgba(30, 41, 59, 0.9);
+            border-color: var(--primary);
+        }
+
+        .op-type { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: var(--primary); margin-bottom: 0.5rem; display: block; }
+        .op-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.8rem; color: #fff; line-height: 1.4; }
+        .op-org { font-size: 0.8rem; color: #94a3b8; margin-bottom: 1rem; font-weight: 600; }
+        
+        .op-tag {
+            position: absolute; top: 1.5rem; right: 1.5rem;
+            padding: 4px 10px; border-radius: 6px; font-size: 0.65rem; font-weight: 800;
+        }
+        .tag-atl { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .tag-nac { background: rgba(99, 102, 241, 0.2); color: #6366f1; }
+
+        .op-footer {
+            margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .btn-link {
+            padding: 10px 20px; background: var(--primary); color: #fff;
+            text-decoration: none; border-radius: 10px; font-size: 0.85rem; font-weight: 700;
+            transition: 0.3s;
+        }
+        .btn-link:hover { background: #4f46e5; box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+
+        .city-label { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+
+        /* FOOTER */
+        .t-footer { padding: 1rem 2rem; background: rgba(0,0,0,0.3); font-size: 0.75rem; color: #475569; display: flex; justify-content: space-between; }
+
+    </style>
+</head>
+<body>
+
+    <div class="terminal-container">
+        <header class="t-header">
+            <div class="t-logo">CONECTA<span>TE</span> V.2026.4</div>
+            <div style="font-size: 0.8rem; font-weight: 600;">
+                <span class="status-dot"></span> SERVIDOR ACTIVO: SABANALARGA, ATLÁNTICO
+            </div>
+        </header>
+
+        <div class="filter-bar">
+            <select id="locationFilter" onchange="applyFilters()">
+                <option value="todos">🌍 Toda Colombia</option>
+                <optgroup label="Atlántico (Prioridad)">
+                    <option value="Sabanalarga">Sabanalarga</option>
+                    <option value="Barranquilla">Barranquilla</option>
+                    <option value="Puerto Colombia">Puerto Colombia</option>
+                    <option value="Soledad">Soledad</option>
+                    <option value="Suan">Suan</option>
+                </optgroup>
+                <optgroup label="Ciudades Principales">
+                    <option value="Bogotá">Bogotá D.C.</option>
+                    <option value="Medellín">Medellín</option>
+                    <option value="Cali">Cali</option>
+                    <option value="Bucaramanga">Bucaramanga</option>
+                </optgroup>
+            </select>
+
+            <select id="categoryFilter" onchange="applyFilters()">
+                <option value="todos">📑 Todas las Categorías</option>
+                <option value="universidad">Inscripciones Universitarias</option>
+                <option value="beca">Becas y Créditos Condonables</option>
+                <option value="empleo">Vacantes y Convocatorias</option>
+                <option value="curso">Cursos SENA / MinTIC</option>
+                <option value="subsidio">Subsidios de Vivienda/Renta</option>
+            </select>
+
+            <input type="text" id="searchBox" placeholder="Buscar palabra clave (ej. Sistemas, Música, Caja)..." onkeyup="applyFilters()">
+        </div>
+
+        <div class="content-grid" id="dataGrid">
+            <!-- Cargando datos -->
+        </div>
+
+        <footer class="t-footer">
+            <div>© 2026 Inteligencia de Datos Gubernamentales</div>
+            <div>Fuentes: GOV.CO | EDU.CO | SIMO | SENA</div>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * DATABASE ACTUALIZADA - INVESTIGACIÓN PROFUNDA 28/04/2026
+         * Enlaces directos a las plataformas de postulación.
+         */
+        const RAW_DATA = [
+            // ATLÁNTICO
+            { city: 'Barranquilla', type: 'universidad', title: 'Venta de PIN - Admisiones 2026-II', org: 'Universidad del Atlántico', link: 'https://www.uniatlantico.edu.co/admisiones/', date: 'Cierre 22-05-2026', tag: 'ATL' },
+            { city: 'Sabanalarga', type: 'beca', title: 'Becas "Atlántico para los Jóvenes" - Ciclo Sabanalarga', org: 'Gobernación del Atlántico', link: 'https://www.atlantico.gov.co/index.php/atlantico-para-los-jovenes', date: 'Vigente', tag: 'ATL' },
+            { city: 'Puerto Colombia', type: 'curso', title: 'Técnico en Animación Digital & Software', org: 'SENA Nodo Puerto Colombia', link: 'https://oferta.senasofiaplus.edu.co/sofia-oferta/buscar-oferta-educativa.html?centro=9214', date: 'Mayo 2026', tag: 'ATL' },
+            { city: 'Barranquilla', type: 'empleo', title: 'Vacantes sector Tecnología y BPO', org: 'Centro de Oportunidades Alcaldía', link: 'https://www.barranquilla.gov.co/centro-de-oportunidades/ofertas-empleo', date: 'Permanente', tag: 'ATL' },
+            { city: 'Soledad', type: 'subsidio', title: 'Subsidio "Mi Casa Bacana" - Adquisición Vivienda', org: 'Gobernación Atlántico', link: 'https://www.atlantico.gov.co/index.php/vivienda-mi-casa-bacana', date: 'Abierto', tag: 'ATL' },
+            { city: 'Suan', type: 'universidad', title: 'Cupos Especiales Sede Regional Sur', org: 'Universidad del Atlántico', link: 'https://www.uniatlantico.edu.co/sedes/sede-sur/', date: 'Inscripciones Mayo', tag: 'ATL' },
+            
+            // NACIONAL
+            { city: 'Bogotá', type: 'empleo', title: 'Convocatoria Nacional Nación 6 - Carrera Administrativa', org: 'CNSC (SIMO)', link: 'https://simo.cnsc.gov.co/convocatorias', date: 'Fase de Cargue', tag: 'NAC' },
+            { city: 'Medellín', type: 'beca', title: 'Becas Fulbright Posgrados EE.UU.', org: 'Comisión Fulbright Colombia', link: 'https://fulbright.edu.co/becas-para-colombianos/', date: 'Cierre Junio', tag: 'NAC' },
+            { city: 'Nacional', type: 'curso', title: 'Talento Tech 3.0: Bootcamps IA y Coding', org: 'Ministerio TIC (MinTIC)', link: 'https://www.talentotech.gov.co/', date: 'Permanente', tag: 'NAC' },
+            { city: 'Bogotá', type: 'universidad', title: 'Admisión Regular Pregrado 2026-2', org: 'Universidad Nacional de Colombia', link: 'https://admisiones.unal.edu.co/pregrado/', date: 'Examen Sept', tag: 'NAC' },
+            { city: 'Cali', type: 'subsidio', title: 'Pagos Renta Joven - Consulta de Giros', org: 'Prosperidad Social (DPS)', link: 'https://prosperidadsocial.gov.co/renta-joven/', date: 'Ciclo 2', tag: 'NAC' },
+            { city: 'Bucaramanga', type: 'curso', title: 'Diplomado en Gestión Pública Territorial', org: 'ESAP', link: 'https://www.esap.edu.co/inicio/esap-capacitacion/', date: 'Inscripción Abierta', tag: 'NAC' },
+            { city: 'Nacional', type: 'beca', title: 'Créditos Condonables Comunidades Negras', org: 'ICETEX', link: 'https://web.icetex.gov.co/es/-/comunidades-negras', date: 'Vigente', tag: 'NAC' }
+        ];
+
+        function renderGrid(data) {
+            const grid = document.getElementById('dataGrid');
+            grid.innerHTML = '';
+
+            data.forEach(item => {
+                grid.innerHTML += `
+                    <div class="op-card">
+                        <span class="op-tag ${item.tag === 'ATL' ? 'tag-atl' : 'tag-nac'}">${item.tag === 'ATL' ? 'ATLÁNTICO' : 'NACIONAL'}</span>
+                        <span class="op-type">${item.type.replace('_', ' ')}</span>
+                        <h3 class="op-title">${item.title}</h3>
+                        <p class="op-org">${item.org}</p>
+                        <div class="op-footer">
+                            <span class="city-label"><i class="fas fa-map-marker-alt"></i> ${item.city}</span>
+                            <a href="${item.link}" target="_blank" class="btn-link">IR AL PORTAL</a>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function applyFilters() {
+            const location = document.getElementById('locationFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const search = document.getElementById('searchBox').value.toLowerCase();
+
+            const filtered = RAW_DATA.filter(i => {
+                const matchLoc = location === 'todos' || i.city === location;
+                const matchCat = category === 'todos' || i.type === category;
+                const matchSearch = i.title.toLowerCase().includes(search) || i.org.toLowerCase().includes(search);
+                return matchLoc && matchCat && matchSearch;
+            }).sort((a, b) => b.tag.localeCompare(a.tag)); // Prioriza Atlántico
+
+            renderGrid(filtered);
+        }
+
+        // Init
+        window.onload = () => applyFilters();
+    </script>
+</body>
+</html>
